@@ -1,0 +1,15 @@
+{%- assign home = '/' | relative_url -%}
+<header>
+    <nav aria-label="Hauptnavigation">
+        {%- for item in site.nav %}
+        <a href="{% if page.url != '/' %}{{ home }}{% endif %}#{{ item.anchor }}">{{ item.label }}</a>
+        {%- endfor %}
+    </nav>
+
+    {%- if page.back %}
+    <div class="project-navigation">
+        <a href="{{ page.back.url | relative_url }}" data-back-link>← {{ page.back.label }}</a>
+        <span class="current-project">{{ page.heading }}</span>
+    </div>
+    {%- endif %}
+</header>

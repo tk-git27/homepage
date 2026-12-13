@@ -1,522 +1,195 @@
-const projectTrack = document.querySelector(".project-track");
-const urlParams = new URLSearchParams(window.location.search);
-
-
 /* =========================================================
-   PROJEKT-SLIDER
+   Slider
+   ---------------------------------------------------------
+   Ein Slider für alle Bildergalerien und die Projektübersicht.
+
+   Markup:
+     [data-slider]                 Wurzelelement
+       [data-slider-prev|next]     Pfeil-Buttons (optional)
+       .slider-viewport            sichtbarer Ausschnitt
+         .slider-track > *         die einzelnen Slides
+       [data-slider-dots]          Container für die Punkte (werden erzeugt)
+
+   Optionen am Wurzelelement:
+     data-auto-height              Höhe passt sich dem aktiven Slide an
+     data-url-param="project"      Start-Slide per URL, z. B. ?project=rechnung
    ========================================================= */
 
-if (projectTrack) {
+const SWIPE_THRESHOLD = 50;
 
-    const projectContainer =
-        document.querySelector(".project-container");
+class Slider {
 
-    const projects =
-        document.querySelectorAll(".project");
+    constructor(root) {
+        this.root = root;
+        this.viewport = root.querySelector(".slider-viewport");
+        this.track = root.querySelector(".slider-track");
+        this.slides = [...this.track.children];
+        this.autoHeight = root.hasAttribute("data-auto-height");
+        this.index = 0;
 
-    const previousProjectButton =
-        document.querySelector(".previous");
+        this.dots = this.createDots(root.querySelector("[data-slider-dots]"));
 
-    const nextProjectButton =
-        document.querySelector(".next");
+        root.querySelector("[data-slider-prev]")
+            ?.addEventListener("click", () => this.previous());
 
-    const projectDots =
-        document.querySelectorAll(".slider-dots button");
+        root.querySelector("[data-slider-next]")
+            ?.addEventListener("click", () => this.next());
 
-    let currentProject =
-        Number(urlParams.get("project")) || 0;
-
-
-    function showProject(index, animate = true) {
-
-        if (animate) {
-
-            projectTrack.style.transition =
-                "transform 0.4s ease";
-
-        } else {
-
-            projectTrack.style.transition =
-                "none";
-
-        }
-
-
-        projectTrack.style.transform =
-            `translateX(-${index * 100}%)`;
-
-
-        projectContainer.style.height =
-            `${projects[index].offsetHeight}px`;
-
-
-        projectDots.forEach((dot, i) => {
-
-            dot.classList.toggle(
-                "active",
-                i === index
-            );
-
+        root.addEventListener("keydown", (event) => {
+            if (event.key === "ArrowLeft") this.previous();
+            if (event.key === "ArrowRight") this.next();
         });
 
-    }
-
-
-    function nextProject() {
-
-        currentProject++;
-
-        if (currentProject >= projects.length) {
-            currentProject = 0;
-        }
-
-        showProject(currentProject);
-
-    }
-
-
-    function previousProject() {
-
-        currentProject--;
-
-        if (currentProject < 0) {
-            currentProject = projects.length - 1;
-        }
-
-        showProject(currentProject);
-
-    }
-
-
-    nextProjectButton.addEventListener(
-        "click",
-        nextProject
-    );
-
-
-    previousProjectButton.addEventListener(
-        "click",
-        previousProject
-    );
-
-
-    projectDots.forEach((dot, index) => {
-
-        dot.addEventListener("click", () => {
-
-            currentProject = index;
-
-            showProject(currentProject);
-
+        onHorizontalSwipe(this.viewport, (direction) => {
+            direction === "left" ? this.next() : this.previous();
         });
 
-    });
-
-
-    /* =========================================================
-       PROJEKT-SWIPE
-       ========================================================= */
-
-    let touchStartX = 0;
-
-
-    projectTrack.addEventListener("touchstart", (event) => {
-
-        touchStartX =
-            event.changedTouches[0].screenX;
-
-    });
-
-
-    projectTrack.addEventListener("touchend", (event) => {
-
-        const touchEndX =
-            event.changedTouches[0].screenX;
-
-        const swipeDistance =
-            touchEndX - touchStartX;
-
-
-        if (Math.abs(swipeDistance) < 50) {
-            return;
+        if (this.autoHeight) {
+            // Höhe auch dann korrekt halten, wenn Bilder erst später laden
+            // oder sich die Fensterbreite ändert.
+            new ResizeObserver(() => this.updateHeight())
+                .observe(this.track);
         }
 
+        this.show(this.initialIndex(root.dataset.urlParam), false);
+    }
 
-        if (swipeDistance < 0) {
+    createDots(container) {
+        if (!container) return [];
 
-            nextProject();
+        const label = container.dataset.label || "Slide";
 
-        } else {
+        return this.slides.map((_, i) => {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.setAttribute("aria-label", `${label} ${i + 1}`);
+            dot.addEventListener("click", () => this.show(i));
+            container.append(dot);
+            return dot;
+        });
+    }
 
-            previousProject();
+    /** Start-Slide aus der URL lesen: Slug (data-slug) oder Zahl. */
+    initialIndex(param) {
+        if (!param) return 0;
 
-        }
+        const value = new URLSearchParams(location.search).get(param);
+        if (value === null) return 0;
 
-    });
+        const bySlug = this.slides.findIndex((s) => s.dataset.slug === value);
+        if (bySlug !== -1) return bySlug;
 
-    window.addEventListener("load", () => {
+        const byNumber = Number(value);
+        return Number.isInteger(byNumber) ? byNumber : 0;
+    }
 
-        if (projectTrack) {
-            showProject(currentProject, false);
-        }
+    show(index, animate = true) {
+        const count = this.slides.length;
+        this.index = ((index % count) + count) % count;
 
-    });
+        this.track.style.transition = animate ? "" : "none";
+        this.track.style.transform = `translateX(-${this.index * 100}%)`;
 
-    showProject(currentProject, false);
+        this.slides.forEach((slide, i) => {
+            slide.inert = i !== this.index;
+        });
 
+        this.dots.forEach((dot, i) => {
+            const active = i === this.index;
+            dot.classList.toggle("active", active);
+            dot.setAttribute("aria-current", active);
+        });
+
+        this.updateHeight();
+    }
+
+    updateHeight() {
+        if (!this.autoHeight) return;
+        this.viewport.style.height = `${this.slides[this.index].offsetHeight}px`;
+    }
+
+    next() { this.show(this.index + 1); }
+
+    previous() { this.show(this.index - 1); }
 }
 
 
 /* =========================================================
-   SCREENSHOT-SLIDER
+   Wisch-Gesten
    ========================================================= */
 
-const screenshotTrack =
-    document.querySelector(".screenshot-track");
+/**
+ * Ruft callback("left" | "right") auf, wenn auf element horizontal
+ * gewischt wurde. Überwiegend vertikale Bewegungen (Scrollen) werden ignoriert.
+ */
+function onHorizontalSwipe(element, callback, shouldIgnore = () => false) {
+    let startX = 0;
+    let startY = 0;
+    let ignored = false;
 
+    element.addEventListener("touchstart", (event) => {
+        ignored = shouldIgnore(event);
+        startX = event.changedTouches[0].screenX;
+        startY = event.changedTouches[0].screenY;
+    }, { passive: true });
 
-if (screenshotTrack) {
+    element.addEventListener("touchend", (event) => {
+        if (ignored) return;
 
-    const screenshots =
-        document.querySelectorAll(".screenshot");
+        const dx = event.changedTouches[0].screenX - startX;
+        const dy = event.changedTouches[0].screenY - startY;
 
-    const previousScreenshotButton =
-        document.querySelector(".previous-screenshot");
+        if (Math.abs(dx) < SWIPE_THRESHOLD || Math.abs(dx) < Math.abs(dy)) return;
 
-    const nextScreenshotButton =
-        document.querySelector(".next-screenshot");
-
-    const screenshotDots =
-        document.querySelectorAll(".screenshot-dots button");
-
-    let currentScreenshot = 0;
-
-
-    function showScreenshot(index) {
-
-        screenshotTrack.style.transform =
-            `translateX(-${index * 100}%)`;
-
-
-        screenshotDots.forEach((dot, i) => {
-
-            dot.classList.toggle(
-                "active",
-                i === index
-            );
-
-        });
-
-    }
-
-
-    function nextScreenshot() {
-
-        currentScreenshot++;
-
-        if (currentScreenshot >= screenshots.length) {
-            currentScreenshot = 0;
-        }
-
-        showScreenshot(currentScreenshot);
-
-    }
-
-
-    function previousScreenshot() {
-
-        currentScreenshot--;
-
-        if (currentScreenshot < 0) {
-            currentScreenshot = screenshots.length - 1;
-        }
-
-        showScreenshot(currentScreenshot);
-
-    }
-
-
-    nextScreenshotButton.addEventListener(
-        "click",
-        nextScreenshot
-    );
-
-
-    previousScreenshotButton.addEventListener(
-        "click",
-        previousScreenshot
-    );
-
-
-    screenshotDots.forEach((dot, index) => {
-
-        dot.addEventListener("click", () => {
-
-            currentScreenshot = index;
-
-            showScreenshot(currentScreenshot);
-
-        });
-
+        callback(dx < 0 ? "left" : "right");
     });
-
-
-    /* =========================================================
-       SCREENSHOT-SWIPE INNERHALB DES CONTAINERS
-       ========================================================= */
-
-    let screenshotTouchStartX = 0;
-
-
-    screenshotTrack.addEventListener(
-        "touchstart",
-        (event) => {
-
-            screenshotTouchStartX =
-                event.changedTouches[0].screenX;
-
-        }
-    );
-
-
-    screenshotTrack.addEventListener(
-        "touchend",
-        (event) => {
-
-            const screenshotTouchEndX =
-                event.changedTouches[0].screenX;
-
-            const swipeDistance =
-                screenshotTouchEndX -
-                screenshotTouchStartX;
-
-
-            if (Math.abs(swipeDistance) < 50) {
-                return;
-            }
-
-
-            if (swipeDistance < 0) {
-
-                nextScreenshot();
-
-            } else {
-
-                previousScreenshot();
-
-            }
-
-        }
-    );
-
-
-    /* =========================================================
-       ZURÜCK-SWIPE AUSSERHALB DES CONTAINERS
-       ========================================================= */
-
-    let pageTouchStartX = 0;
-    let pageTouchStartY = 0;
-
-
-    document.addEventListener(
-        "touchstart",
-        (event) => {
-
-            if (
-                event.target.closest(
-                    ".screenshot-container"
-                )
-            ) {
-                return;
-            }
-
-
-            pageTouchStartX =
-                event.changedTouches[0].screenX;
-
-            pageTouchStartY =
-                event.changedTouches[0].screenY;
-
-        }
-    );
-
-
-    document.addEventListener(
-        "touchend",
-        (event) => {
-
-            if (
-                event.target.closest(
-                    ".screenshot-container"
-                )
-            ) {
-                return;
-            }
-
-
-            const pageTouchEndX =
-                event.changedTouches[0].screenX;
-
-            const pageTouchEndY =
-                event.changedTouches[0].screenY;
-
-
-            const swipeDistanceX =
-                pageTouchEndX -
-                pageTouchStartX;
-
-            const swipeDistanceY =
-                pageTouchEndY -
-                pageTouchStartY;
-
-
-            /* Zu kurze Bewegung */
-
-            if (Math.abs(swipeDistanceX) < 50) {
-                return;
-            }
-
-
-            /* Vertikales Scrollen ignorieren */
-
-            if (
-                Math.abs(swipeDistanceX) <
-                Math.abs(swipeDistanceY)
-            ) {
-                return;
-            }
-
-
-            /* Nach rechts wischen = zurück */
-
-            if (swipeDistanceX > 0) {
-
-                const backLink =
-                    document.querySelector(
-                        ".project-navigation .back-link"
-                    );
-
-
-                if (backLink) {
-
-                    window.location.href =
-                        backLink.href;
-
-                }
-
-            }
-
-        }
-    );
-
-
-    showScreenshot(currentScreenshot);
-
 }
 
-document.addEventListener("DOMContentLoaded", () => {
 
-    const sections = document.querySelectorAll("section");
-    const navLinks = document.querySelectorAll('nav a[href^="#"]');
+/* =========================================================
+   Tab-Titel passend zum sichtbaren Abschnitt
+   ========================================================= */
 
-    let navigationClick = false;
+function syncTitleWithSections() {
+    const sections = document.querySelectorAll("section[data-title]");
+    if (!sections.length) return;
 
-
-    // --------------------------------
-    // Tabtitel setzen
-    // --------------------------------
-
-    function updateTitle(section) {
-        if (!section) return;
-
-        const title = section.dataset.title;
-
-        if (title) {
-            document.title = title;
-        }
-    }
-
-
-    // --------------------------------
-    // Navigation anklicken
-    // --------------------------------
-
-    navLinks.forEach(link => {
-
-        link.addEventListener("click", () => {
-
-            const targetId = link.getAttribute("href");
-            const targetSection = document.querySelector(targetId);
-
-            if (!targetSection) return;
-
-            navigationClick = true;
-
-            // Sofort den Titel der angeklickten Section setzen
-            updateTitle(targetSection);
-
-            // Nach dem Scrollen Observer wieder freigeben
-            setTimeout(() => {
-                navigationClick = false;
-            }, 800);
-        });
-
-    });
-
-
-    // --------------------------------
-    // Section anhand der Position bestimmen
-    // --------------------------------
-
-    function checkActiveSection() {
-
-        if (navigationClick) return;
-
-        const viewportCenter = window.innerHeight / 2;
-
-        let closestSection = null;
-        let closestDistance = Infinity;
-
-        sections.forEach(section => {
-
-            const rect = section.getBoundingClientRect();
-
-            // Section muss zumindest teilweise sichtbar sein
-            if (
-                rect.bottom > 0 &&
-                rect.top < window.innerHeight
-            ) {
-
-                const sectionCenter = rect.top + rect.height / 2;
-
-                const distance = Math.abs(
-                    sectionCenter - viewportCenter
-                );
-
-                if (distance < closestDistance) {
-                    closestDistance = distance;
-                    closestSection = section;
-                }
+    // Aktiv ist der Abschnitt, der gerade die Bildschirmmitte schneidet.
+    const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+            if (entry.isIntersecting) {
+                document.title = entry.target.dataset.title;
             }
-        });
-
-        if (closestSection) {
-            updateTitle(closestSection);
         }
-    }
+    }, { rootMargin: "-50% 0px -50% 0px" });
+
+    sections.forEach((section) => observer.observe(section));
+}
 
 
-    // --------------------------------
-    // Beim Scrollen prüfen
-    // --------------------------------
+/* =========================================================
+   Unterseiten: nach rechts wischen = zurück
+   ========================================================= */
 
-    window.addEventListener("scroll", checkActiveSection);
+function enableSwipeBack() {
+    const backLink = document.querySelector("[data-back-link]");
+    if (!backLink) return;
+
+    onHorizontalSwipe(
+        document,
+        (direction) => {
+            if (direction === "right") location.href = backLink.href;
+        },
+        // Innerhalb eines Sliders wird stattdessen geblättert.
+        (event) => event.target.closest(".slider-viewport")
+    );
+}
 
 
-    // --------------------------------
-    // Initial prüfen
-    // --------------------------------
+/* =========================================================
+   Start
+   ========================================================= */
 
-    checkActiveSection();
-
-});
+document.querySelectorAll("[data-slider]").forEach((root) => new Slider(root));
+syncTitleWithSections();
+enableSwipeBack();

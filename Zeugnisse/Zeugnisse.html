@@ -1,163 +1,27 @@
-<!DOCTYPE html>
-<html lang="de">
+---
+layout: default
+title: "Tim Köhn | Zeugnisse"
+heading: Lehrgangszeugnisse
+description: "Lehrgangszeugnisse von Tim Köhn – Nachweise in Datenbanktheorie, SQL, VBA und Python."
+schema: CollectionPage
+back: { url: "/#skills", label: Zurück zu Skills }
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+certificates:
+  - file: Datenbanktheorie-SQL.png
+    caption: Lehrgangszeugnis Datenbanktheorie und SQL
+  - file: VBA-Grundlagen.png
+    caption: Lehrgangszeugnis VBA Grundlagen
+  - file: Python-Grundlagen.png
+    caption: Lehrgangszeugnis Python Grundlagen
+  - file: Python-weiterfuehrendeTechniken.png
+    caption: Lehrgangszeugnis Python weiterführende Techniken
+---
+<section class="project-detail">
 
-    <title>Tim Köhn | Zeugnisse</title>
-    <meta name="description" content="Lehrgangszeugnisse von Tim Köhn – Nachweise in Datenbanktheorie, SQL, VBA und Python.">
-    <meta name="robots" content="index,follow">
-    <meta name="author" content="Tim Köhn">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta property="og:type" content="website">
-    <meta property="og:locale" content="de_DE">
-    <meta property="og:title" content="Tim Köhn | Zeugnisse">
-    <meta property="og:description" content="Lehrgangszeugnisse von Tim Köhn – Nachweise in Datenbanktheorie, SQL, VBA und Python.">
-    <meta property="og:url" content="https://timkoehn.de/Zeugnisse/Zeugnisse.html">
-    <meta property="og:image" content="https://timkoehn.de/Logo.png">
-    <meta property="og:site_name" content="Tim Köhn">
-    <link rel="canonical" href="https://timkoehn.de/Zeugnisse/Zeugnisse.html">
-    <link rel="icon" type="image/png" href="../Logo.png">
-    <link rel="stylesheet" href="../style.css">
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "name": "Lehrgangszeugnisse",
-      "author": {"@type": "Person", "name": "Tim Köhn"},
-      "description": "Lehrgangszeugnisse von Tim Köhn – Nachweise in Datenbanktheorie, SQL, VBA und Python.",
-      "url": "https://timkoehn.de/Zeugnisse/Zeugnisse.html"
-    }
-    </script>
-</head>
+    <h1 class="page-title">{{ page.heading }}</h1>
 
-<body>
+    <div class="project-section">
+        {% include screenshot-slider.html images=page.certificates %}
+    </div>
 
-    <header>
-
-        <nav>
-            <a href="../index.html#introduction">Home</a>
-            <a href="../index.html#about">Über mich</a>
-            <a href="../index.html#projects">Projekte</a>
-            <a href="../index.html#skills">Skills</a>
-            <a href="../index.html#contact">Kontakt</a>
-        </nav>
-
-        <div class="project-navigation">
-
-            <a href="../index.html#skills" class="back-link">
-                ← Zurück zu Skills
-            </a>
-
-            <span class="current-project">
-                Lehrgangszeugnisse
-            </span>
-
-        </div>
-
-    </header>
-
-
-    <main>
-
-        <section class="project-detail" data-title="Tim Köhn | Zeugnisse">
-
-            <h1 class="page-title">Lehrgangszeugnisse</h1>
-
-            <div class="project-section">
-
-                <div class="screenshot-slider">
-
-                    <button class="screenshot-button previous-screenshot">
-                        &#10094;
-                    </button>
-
-
-                    <div class="screenshot-container">
-
-                        <div class="screenshot-track">
-
-                            <figure class="screenshot">
-                                <img
-                                    src="Datenbanktheorie-SQL.png"
-                                    alt="Lehrgangszeugnis Datenbanktheorie und SQL"
-                                >
-
-                                <figcaption>
-                                    Lehrgangszeugnis Datenbanktheorie und SQL
-                                </figcaption>
-                            </figure>
-
-                            <figure class="screenshot">
-                                <img
-                                    src="VBA-Grundlagen.png"
-                                    alt="Lehrgangszeugnis VBA Grundlagen"
-                                >
-
-                                <figcaption>
-                                    Lehrgangszeugnis VBA Grundlagen
-                                </figcaption>
-                            </figure>
-
-                            <figure class="screenshot">
-                                <img
-                                    src="Python-Grundlagen.png"
-                                    alt="Lehrgangszeugnis Python Grundlagen"
-                                >
-
-                                <figcaption>
-                                    Lehrgangszeugnis Python Grundlagen
-                                </figcaption>
-                            </figure>
-
-                            <figure class="screenshot">
-                                <img
-                                    src="Python-weiterfuehrendeTechniken.png"
-                                    alt="Lehrgangszeugnis Python weiterfuehrende Techniken"
-                                >
-
-                                <figcaption>
-                                    Lehrgangszeugnis Python weiterführende Techniken
-                                </figcaption>
-                            </figure>
-                            
-                        </div>
-
-                    </div>
-
-                    <button class="screenshot-button next-screenshot">
-                        &#10095;
-                    </button>
-
-                </div>
-
-
-                <div class="screenshot-dots">
-
-                    <button aria-label="Screenshot 1"></button>
-                    <button aria-label="Screenshot 2"></button>
-                    <button aria-label="Screenshot 3"></button>
-                    <button aria-label="Screenshot 4"></button>
-
-                </div>
-
-            </div>
-
-        </section>
-
-    </main>
-
-
-    <footer>
-
-        <p>© 2026 Tim Köhn</p>
-
-    </footer>
-
-
-    <script src="../script.js"></script>
-
-</body>
-
-</html>
+</section>
