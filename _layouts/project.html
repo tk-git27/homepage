@@ -1,0 +1,55 @@
+---
+layout: default
+---
+{%- comment -%}
+  Layout für Projektseiten. Alle Inhalte kommen aus dem Front Matter der Seite:
+    heading, situation, implementation (Markdown), screenshots, technologies, learned
+  Die Projekt-Karte auf der Startseite nutzt zusätzlich: order, tags, preview
+{%- endcomment -%}
+<section class="project-detail">
+
+    <h1 class="page-title">{{ page.heading }}</h1>
+
+    <div class="project-section">
+        <h2>Ausgangssituation</h2>
+        {{ page.situation | markdownify }}
+    </div>
+
+    <div class="project-section">
+        <h2>Umsetzung</h2>
+        {{ page.implementation | markdownify }}
+    </div>
+
+    <div class="project-section">
+        <h2>Screenshots</h2>
+        {% include screenshot-slider.html images=page.screenshots %}
+    </div>
+
+    <div class="project-section">
+        <h2>Technologien</h2>
+        <ul>
+            {%- for technology in page.technologies %}
+            <li>{{ technology }}</li>
+            {%- endfor %}
+        </ul>
+    </div>
+
+    <div class="project-section">
+        <h2>Was ich dabei gelernt habe</h2>
+        <ul>
+            {%- for item in page.learned %}
+            <li>{{ item }}</li>
+            {%- endfor %}
+        </ul>
+    </div>
+
+    <div class="project-section">
+        <h2>Links</h2>
+        <ul>
+            <li>
+                <a href="{{ site.github_repo }}/tree/main{{ page.dir }}" target="_blank" rel="noopener noreferrer">Datei auf GitHub</a>
+            </li>
+        </ul>
+    </div>
+
+</section>

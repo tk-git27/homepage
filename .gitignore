@@ -1,0 +1,9 @@
+# Jekyll
+_site/
+.jekyll-cache/
+.jekyll-metadata
+.sass-cache/
+
+# Betriebssystem
+Thumbs.db
+.DS_Store

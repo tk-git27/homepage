@@ -1,0 +1,32 @@
+{%- comment -%}
+  Bildergalerie für Unterseiten.
+  Parameter: include.images – Liste aus { file, alt, caption }
+  Bildpfade sind relativ zum Ordner der aktuellen Seite.
+{%- endcomment -%}
+{%- assign images = include.images -%}
+<div class="slider" data-slider>
+    <div class="screenshot-slider">
+        {%- if images.size > 1 %}
+        <button type="button" class="slider-button screenshot-button" data-slider-prev aria-label="Vorheriges Bild">&#10094;</button>
+        {%- endif %}
+
+        <div class="slider-viewport screenshot-container">
+            <div class="slider-track screenshot-track">
+                {%- for image in images %}
+                <figure class="screenshot">
+                    <img src="{{ page.dir | append: image.file | relative_url }}" alt="{{ image.alt | default: image.caption }}">
+                    <figcaption>{{ image.caption }}</figcaption>
+                </figure>
+                {%- endfor %}
+            </div>
+        </div>
+
+        {%- if images.size > 1 %}
+        <button type="button" class="slider-button screenshot-button" data-slider-next aria-label="Nächstes Bild">&#10095;</button>
+        {%- endif %}
+    </div>
+
+    {%- if images.size > 1 %}
+    <div class="slider-dots screenshot-dots" data-slider-dots data-label="Bild"></div>
+    {%- endif %}
+</div>

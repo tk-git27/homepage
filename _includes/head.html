@@ -1,0 +1,63 @@
+{%- comment -%}
+  Meta-Daten für jede Seite. Steuerung über das Front Matter:
+    title          – Tab-Titel (Pflicht)
+    description    – Meta-Beschreibung (Pflicht)
+    social_description – optional abweichender Text für Social-Media-Vorschauen
+    schema         – Person | CreativeWork | CollectionPage (strukturierte Daten)
+    schema_name    – Name für die strukturierten Daten (Standard: page.heading)
+{%- endcomment -%}
+{%- assign canonical = page.url | absolute_url -%}
+{%- assign social_description = page.social_description | default: page.description -%}
+{%- assign social_image = site.social_image | absolute_url -%}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+<meta name="robots" content="index,follow">
+<meta name="author" content="{{ site.author }}">
+<meta name="theme-color" content="{{ site.theme_color }}">
+<link rel="canonical" href="{{ canonical }}">
+
+<meta property="og:type" content="website">
+<meta property="og:locale" content="{{ site.locale }}">
+<meta property="og:site_name" content="{{ site.title }}">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ social_description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ social_image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ page.title }}">
+<meta name="twitter:description" content="{{ social_description }}">
+<meta name="twitter:image" content="{{ social_image }}">
+
+<link rel="icon" type="image/png" href="{{ '/Logo.png' | relative_url }}">
+<link rel="stylesheet" href="{{ '/style.css' | relative_url }}">
+<script src="{{ '/script.js' | relative_url }}" defer></script>
+
+{%- if page.schema == "Person" %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": {{ site.author | jsonify }},
+    "url": {{ '/' | absolute_url | jsonify }},
+    "jobTitle": "Softwareentwickler",
+    "email": {{ site.email | prepend: 'mailto:' | jsonify }},
+    "image": {{ social_image | jsonify }},
+    "sameAs": [{{ site.linkedin | jsonify }}],
+    "knowsAbout": {{ page.knows_about | jsonify }}
+}
+</script>
+{%- elsif page.schema %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": {{ page.schema | jsonify }},
+    "name": {{ page.schema_name | default: page.heading | jsonify }},
+    "author": { "@type": "Person", "name": {{ site.author | jsonify }} },
+    "description": {{ page.description | jsonify }},
+    "url": {{ canonical | jsonify }}
+}
+</script>
+{%- endif %}

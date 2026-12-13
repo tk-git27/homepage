@@ -1,0 +1,24 @@
+# Seitenweite Einstellungen. Wird von GitHub Pages (Jekyll) automatisch gelesen.
+title: Tim Köhn
+author: Tim Köhn
+url: https://timkoehn.de
+baseurl: ""
+lang: de
+locale: de_DE
+theme_color: "#03060e"
+social_image: /Logo.png
+
+email: mail@timkoehn.de
+linkedin: https://www.linkedin.com/in/tim-köhn
+github_repo: https://github.com/tk-git27/homepage
+
+# Hauptnavigation (Anker auf der Startseite)
+nav:
+  - { label: Home, anchor: introduction }
+  - { label: Über mich, anchor: about }
+  - { label: Projekte, anchor: projects }
+  - { label: Skills, anchor: skills }
+  - { label: Kontakt, anchor: contact }
+
+exclude:
+  - README.md
